@@ -76,7 +76,7 @@ Data is saved in chunked JSON files (e.g. `55000-60000.json`) to avoid memory is
 
 **1. Clone the repo**
 ```bash
-git clone https://github.com/SumanGouda/steam-scraper.git
+git clone https://github.com/SumanGouda/steamdb-scraper.git
 cd steam-scraper
 ```
 

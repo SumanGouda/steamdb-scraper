@@ -51,24 +51,22 @@ class SteamFastScraper:
 
                 # Check for Rate Limiting (Too many requests)
                 elif response.status_code == 429:
-                    print(f"🛑 Rate limited. Waiting 30s... (Attempt {attempt+1}/{max_retries})")
+                    print(f"Rate limited. Waiting 30s... (Attempt {attempt+1}/{max_retries})")
                     time.sleep(30)
                 
                 else:
-                    print(f"⚠️ Status {response.status_code} on {game_url}")
-                    # Don't return False yet, let the retry loop try again
+                    print(f"Status {response.status_code} on {game_url}") 
 
             except Exception as e:
-                print(f"🔄 Retry {attempt+1}/{max_retries} for {game_url} due to: {e}")
+                print(f"Retry {attempt+1}/{max_retries} for {game_url} due to: {e}")
                 if attempt < max_retries - 1:
                     time.sleep(5) # Wait before retrying
-                else:
-                    # Final failure after all retries
+                else: 
                     with open("failed_links.txt", "a", encoding='utf-8') as f:
                         f.write(f"{game_url} | Error: {str(e)}\n")
-                    return False # SIGNAL FAILURE to the main loop
+                    return False 
 
-        return False # Fallback failure
+        return False  
           
     def _extract_game_name(self, soup):
         """Internal helper to get the game title"""
@@ -83,20 +81,16 @@ class SteamFastScraper:
     
     def _extract_price(self, soup):
         """Internal helper to get the price and clean it as a float"""
-        data = {}
-        # Try to find the price div
+        data = {} 
         price_div = soup.find('div', class_='game_purchase_price')
-        
-        # Initialize the value
+         
         final_price = 0.0
         
         if price_div:
             price_text = price_div.get_text(strip=True)
-            
-            # If it's not "Free", we clean the string into a float
+             
             if "Free" not in price_text:
-                try:
-                    # Remove currency symbols and commas, then convert to float
+                try: 
                     clean_value = re.sub(r'[^\d.]', '', price_text.replace(',', ''))
                     final_price = float(clean_value)
                 except:
@@ -139,8 +133,7 @@ class SteamFastScraper:
                 # Converts "21 Aug, 2012" to a standard format like "2012-08-21"
                 clean_date = datetime.strptime(raw_date, "%d %b, %Y").strftime("%Y-%m-%d")
                 data['release_date'] = clean_date
-            except:
-                # If the date is weird (e.g., "Coming Soon"), keep the original text
+            except: 
                 data['release_date'] = raw_date
         return data
     
@@ -157,17 +150,14 @@ class SteamFastScraper:
         else:
             data['developer'] = "N/A"
 
-        # 2. Extract Publisher
-        # We look for the 'dev_row' that contains the text 'Publisher:'
+        # 2. Extract Publisher 
         pub_row = soup.find('div', string=lambda t: t and 'Publisher:' in t)
-        if pub_row:
-            # The name is in the next sibling div with class 'summary column'
+        if pub_row: 
             pub_div = pub_row.find_next_sibling('div', class_='summary column')
             if pub_div:
                 pubs = [a.get_text(strip=True) for a in pub_div.find_all('a')]
                 data['publisher'] = ", ".join(pubs)
-        
-        # Fallback: if the fancy search fails, look for the second dev_row
+         
         if 'publisher' not in data:
             all_rows = soup.find_all('div', class_='dev_row')
             if len(all_rows) >= 2:
@@ -198,15 +188,12 @@ class SteamFastScraper:
         data = {}
         languages_list = []
         
-        # 1. Find the language table rows
-        # We look for <td> tags with class 'ellipsis' which hold the names
+        # 1. Find the language table rows 
         lang_elements = soup.find_all('td', class_='ellipsis')
         
         for el in lang_elements:
             lang_name = el.get_text(strip=True)
-            if lang_name:
-                # Some rows might have extra text like "Spanish - Spain"
-                # We can keep it as is or clean it further
+            if lang_name: 
                 languages_list.append(lang_name)
         
         # 2. Store in list format for JSON
